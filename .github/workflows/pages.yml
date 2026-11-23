@@ -1,0 +1,44 @@
+name: Deploy project page
+on:
+  push:
+    branches: [gh-pages]
+
+permissions: {}
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble site with versioned media
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir _site
+          cp -r index.html css js _site/
+          gh release download page-assets-v1 --repo "$GITHUB_REPOSITORY" --pattern site-assets.zip
+          echo '98090c0d6539fc927a300d569fc7f65e8fd1c84d73eff3f584d540f832ea9b31  site-assets.zip' | sha256sum --check --strict
+          unzip -q site-assets.zip -d _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
