@@ -24,7 +24,7 @@ jobs:
           mkdir _site
           cp -r index.html css js _site/
           gh release download page-assets-v1 --repo "$GITHUB_REPOSITORY" --pattern site-assets.zip
-          echo '98090c0d6539fc927a300d569fc7f65e8fd1c84d73eff3f584d540f832ea9b31  site-assets.zip' | sha256sum --check --strict
+          echo '4b6d2a56b14039760f918c8df3b1a4407484308dda7bd7715a9f5ad4d98caceb  site-assets.zip' | sha256sum --check --strict
           unzip -q site-assets.zip -d _site
       - uses: actions/upload-pages-artifact@v3
         with:
