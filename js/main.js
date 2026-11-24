@@ -1,7 +1,7 @@
 // MoGe-4D Project Page Interactive Scripts
 
 document.addEventListener('DOMContentLoaded', () => {
-  initSideToc();
+  initTopNav();
   initShowcaseGallery();
   initComparisonViewer();
   initEvaluationCharts();
@@ -9,30 +9,47 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   0. Left Table of Contents Scroll Spy
+   0. Top Navigation Bar (Scroll Spy & Mobile Menu)
    ========================================================================== */
-function initSideToc() {
+function initTopNav() {
   const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+  const toggleBtn = document.getElementById('mobile-nav-toggle');
+  const mobileMenu = document.getElementById('mobile-nav-menu');
+
+  // Toggle the mobile dropdown menu and close it automatically after selecting a section.
+  if (toggleBtn && mobileMenu) {
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      toggleBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
   if (!links.length) return;
 
-  const sections = links
-    .map(link => document.getElementById(link.dataset.tocLink))
-    .filter(Boolean);
+  // Highlight the current section across desktop and mobile nav links while scrolling.
+  const sectionIds = [...new Set(links.map(link => link.dataset.tocLink))];
+  const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
 
-  function updateActiveToc() {
+  function updateActiveNav() {
     const triggerY = window.scrollY + window.innerHeight * 0.28;
     let activeId = sections[0]?.id;
     for (const section of sections) {
       if (section.offsetTop <= triggerY) activeId = section.id;
     }
-    links.forEach(link => {
-      link.classList.toggle('is-active', link.dataset.tocLink === activeId);
-    });
+    // Select the final section when scrolled to the page bottom even if it is shorter than the trigger offset.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) activeId = sections[sections.length - 1]?.id || activeId;
+    links.forEach(link => link.classList.toggle('is-active', link.dataset.tocLink === activeId));
   }
 
-  window.addEventListener('scroll', updateActiveToc, { passive: true });
-  window.addEventListener('resize', updateActiveToc);
-  updateActiveToc();
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  window.addEventListener('resize', updateActiveNav);
+  updateActiveNav();
 }
 
 /* ==========================================================================

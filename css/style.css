@@ -24,9 +24,10 @@ code, pre, .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Smooth scrolling */
+/* Smooth scrolling with offset for sticky top navbar */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 3.5rem;
 }
 
 /* Soft shadow card - borderless design */
@@ -212,60 +213,46 @@ html {
   line-height: 1.2;
 }
 
-/* Left Table of Contents */
-.side-toc-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(10px);
-}
-.side-toc-title {
-  padding: 0.15rem 0.55rem 0.35rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-.side-toc-link {
+/* Top Navigation Bar */
+.top-nav-link {
   position: relative;
-  display: block;
-  padding: 0.32rem 0.6rem 0.32rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
   border-radius: 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 500;
   line-height: 1.35;
-  color: #64748b;
+  color: #475569;
+  white-space: nowrap;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.side-toc-link::before {
-  content: '';
-  position: absolute;
-  left: 0.3rem;
-  top: 50%;
-  width: 3px;
-  height: 0.85rem;
-  border-radius: 9999px;
-  background: transparent;
-  transform: translateY(-50%);
-  transition: background-color 0.15s ease;
+.top-nav-link:hover {
+  color: #0f172a;
+  background: #f1f5f9;
 }
-.side-toc-link:hover {
+.top-nav-link.is-active {
+  color: var(--primary-color);
+  font-weight: 600;
+  background: #fff7ed;
+}
+.top-nav-mobile-link {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #475569;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.top-nav-mobile-link:hover {
   color: #0f172a;
   background: #f8fafc;
 }
-.side-toc-link.is-active {
+.top-nav-mobile-link.is-active {
   color: var(--primary-color);
-  font-weight: 700;
+  font-weight: 600;
   background: #fff7ed;
-}
-.side-toc-link.is-active::before {
-  background: var(--accent-color);
 }
 
 /* Video wrapper */
