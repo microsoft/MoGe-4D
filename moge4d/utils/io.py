@@ -171,7 +171,12 @@ def write_image(path: Union[str, os.PathLike, IO], image: np.ndarray, quality: i
     Write a image, input uint8 RGB array of shape (H, W, 3).
     """
     
-    data = cv2.imencode('.jpg', cv2.cvtColor(image, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes()
+    # Keep the historical JPEG encoding for streams and other paths, but
+    # preserve PNG exports losslessly when the destination requests PNG.
+    is_png = isinstance(path, (str, os.PathLike)) and Path(path).suffix.lower() == '.png'
+    ext = '.png' if is_png else '.jpg'
+    params = [] if is_png else [cv2.IMWRITE_JPEG_QUALITY, quality]
+    data = cv2.imencode(ext, cv2.cvtColor(image, cv2.COLOR_RGB2BGR), params)[1].tobytes()
     if isinstance(path, (str, os.PathLike)):
         Path(path).write_bytes(data)
     else:
