@@ -196,7 +196,7 @@ def read_video(path: Union[str, os.PathLike], size: Optional[Union[int, Tuple[in
             continue
         if end is not None and i >= end:
             break
-        if i % (skip or 1) != 0:
+        if (i - max(0, start or 0)) % (skip or 1) != 0:
             i += 1
             continue
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
