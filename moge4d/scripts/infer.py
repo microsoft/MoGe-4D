@@ -37,7 +37,7 @@ except ImportError:
 from tqdm import trange
 
 from ..model import MoGe4DModel, InferenceSession
-from ..utils.io import save_glb, save_ply, read_image, write_point_map, write_depth, write_image, read_video, read_image_folder, write_video, video_writer, write_probability_map, write_normal_map
+from ..utils.io import save_glb, save_ply, read_image, write_point_map, write_depth, write_image, read_video, read_image_folder, write_video, video_writer, write_probability_map, write_normal_map, colorize_depth_maps
 from ..utils.torch_utils import to_numpy, to_device_dtype
 from ..utils.visualization import colorize_trajectories_pt, simple_shading_torch
 from ..utils.torch_utils import rank_cutoff
@@ -424,7 +424,7 @@ def depth(
     results_np = to_numpy(results_pt)
 
     if save_maps_vis_ or save_render_video_:
-        depth_maps_vis = utils3d.np.colorize_depth_map(np.stack([results_np[(i, i)]['depth_map'] for i in range(num_frames)]))
+        depth_maps_vis = colorize_depth_maps([results_np[(i, i)]['depth_map'] for i in range(num_frames)])
 
     if save_maps_:
         for i in range(num_frames):
@@ -435,7 +435,7 @@ def depth(
             write_image(save_path_depth / f'{input_images_names[i]}_depth_map_vis.png', depth_maps_vis[i])
 
     if save_render_video_:
-        # If all frames share the same size, we can save a video
+        # The video writer pads mixed-size maps for a common frame size.
         write_video(
             save_path_depth / 'depth_maps_vis.mp4',
             depth_maps_vis,

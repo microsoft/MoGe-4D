@@ -233,6 +233,18 @@ def read_image_folder(path_or_pattern: Union[str, os.PathLike], size: Optional[U
     return images, image_paths
 
 
+def colorize_depth_maps(depth_maps: list[np.ndarray]) -> list[np.ndarray] | np.ndarray:
+    """Colorize maps with one shared depth scale, preserving each resolution."""
+    if all(depth.shape == depth_maps[0].shape for depth in depth_maps):
+        return utils3d.np.colorize_depth_map(np.stack(depth_maps))
+
+    pixels = np.concatenate([depth.reshape(-1) for depth in depth_maps])
+    colors = utils3d.np.colorize_depth_map(pixels.reshape(1, -1)).reshape(-1, 3)
+    offsets = np.cumsum([depth.size for depth in depth_maps[:-1]])
+    return [color.reshape(*depth.shape, 3)
+            for color, depth in zip(np.split(colors, offsets), depth_maps)]
+
+
 def write_video(
     path: str | os.PathLike,
     video_frames: list[np.ndarray] | np.ndarray,
@@ -248,9 +260,22 @@ def write_video(
     import imageio
 
     size = video_frames[0].shape[:2]
-    size_2 = (size[0] - size[0] % 2, size[1] - size[1] % 2)
-    if size_2 != size:
-        video_frames = [cv2.resize(frame, (size_2[1], size_2[0]), interpolation=cv2.INTER_AREA) for frame in video_frames]
+    if any(frame.shape[:2] != size for frame in video_frames):
+        # A video needs a common frame size. Pad mixed-resolution frames
+        # instead of stretching them to the first frame's aspect ratio.
+        height = max(frame.shape[0] for frame in video_frames)
+        width = max(frame.shape[1] for frame in video_frames)
+        height += height % 2
+        width += width % 2
+        video_frames = [
+            cv2.copyMakeBorder(frame, 0, height - frame.shape[0],
+                               0, width - frame.shape[1], cv2.BORDER_CONSTANT)
+            for frame in video_frames
+        ]
+    else:
+        size_2 = (size[0] - size[0] % 2, size[1] - size[1] % 2)
+        if size_2 != size:
+            video_frames = [cv2.resize(frame, (size_2[1], size_2[0]), interpolation=cv2.INTER_AREA) for frame in video_frames]
 
     # Build ffmpeg params for better compression (CRF-based) and compatibility.
     if ffmpeg_params is None:
